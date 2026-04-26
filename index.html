@@ -136,30 +136,31 @@
             <span id="packStatus"></span>
         </div>
 
-        <!-- 智能匹配面板（含自适应滚动） -->
+        <!-- 智能匹配面板 -->
         <div id="matchPanel" class="function-panel">
             <div class="panel-header"><h3>智能匹配 · v2.5</h3><span class="badge">后端服务</span></div>
-            <div class="desc">上传表A、表B和映射表，执行模糊匹配。请确保后端已启动（<code>python server.py</code>，端口8001）。</div>
+            <div class="desc">
+                <strong>📋 上传要求：</strong><br>
+                • <strong>表A</strong>：待匹配的原始数据（支持多工作表合并，.xlsx/.xls）<br>
+                • <strong>表B</strong>：参照目标数据（只读取第一个工作表，.xlsx/.xls）<br>
+                • <strong>映射表</strong>：匹配规则配置（.xlsx/.xls），需包含工作表1“匹配规则”（必填四列：原始数据、匹配键、优先级、OMC数据列）和可选的“输出配置”表<br>
+                <span id="matchStartTip">⚡ 启动方式：双击 <code id="startCmd">启动匹配工具.bat</code>（会自动安装依赖并打开此页面）<br>
+                <small id="macTip" style="display:none;">（Mac 首次使用前需在终端执行 chmod +x 启动匹配工具.sh）</small></span>
+            </div>
 
-            <!-- 映射表说明卡片 -->
+            <!-- 映射表说明卡片（包含输出配置） -->
             <div style="background:#f5faff; border:1px solid #d6e4f5; border-radius:16px; padding:16px; margin-bottom:18px;">
                 <details open>
                     <summary style="font-weight:600; color:#1a304c; cursor:pointer; margin-bottom:8px;">📋 映射表结构说明（点击展开/折叠）</summary>
                     <div style="font-size:0.85rem; color:#25415d; line-height:1.6;">
-                        <p><strong>必填列：</strong> <code>原始数据</code>、<code>匹配键</code>、<code>优先级</code>、<code>OMC数据列</code></p>
-                        <p><strong>可选列：</strong> <code>相似度字段A</code>、<code>相似度字段B</code>、<code>相似度阈值</code>（只需第一行填写）</p>
-                        <!-- 可滚动容器，使表格在窄屏幕下左右滑动 -->
+                        <p><strong>工作表1：匹配规则（必填）</strong></p>
+                        <p>包含列：<code>原始数据</code>、<code>匹配键</code>、<code>优先级</code>、<code>OMC数据列</code></p>
+                        <p>可选列：<code>相似度字段A</code>、<code>相似度字段B</code>、<code>相似度阈值</code>（只需第一行填写）</p>
                         <div style="overflow-x: auto; margin:10px 0;">
                             <table style="border-collapse:collapse; font-size:0.8rem; min-width: 100%; white-space: nowrap;">
                                 <thead>
                                     <tr style="background:#1f324b; color:white;">
-                                        <th style="padding:6px 8px;">原始数据</th>
-                                        <th style="padding:6px 8px;">匹配键</th>
-                                        <th style="padding:6px 8px;">优先级</th>
-                                        <th style="padding:6px 8px;">OMC数据列</th>
-                                        <th style="padding:6px 8px;">相似度字段A</th>
-                                        <th style="padding:6px 8px;">相似度字段B</th>
-                                        <th style="padding:6px 8px;">相似度阈值</th>
+                                        <th style="padding:6px 8px;">原始数据</th><th style="padding:6px 8px;">匹配键</th><th style="padding:6px 8px;">优先级</th><th style="padding:6px 8px;">OMC数据列</th><th style="padding:6px 8px;">相似度字段A</th><th style="padding:6px 8px;">相似度字段B</th><th style="padding:6px 8px;">相似度阈值</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -170,13 +171,30 @@
                                 </tbody>
                             </table>
                         </div>
+                        <p style="margin-top:12px;"><strong>工作表2：输出配置（可选）</strong></p>
+                        <p>用于自定义结果文件的列顺序。只需包含一列 <code>输出列名</code>，按顺序列出想要输出的列名即可（不填则默认输出所有列）。</p>
+                        <div style="overflow-x: auto; margin:10px 0;">
+                            <table style="border-collapse:collapse; font-size:0.8rem; min-width: 180px;">
+                                <thead>
+                                    <tr style="background:#1f324b; color:white;">
+                                        <th style="padding:6px 8px;">输出列名</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td style="padding:6px 8px; border-bottom:1px solid #e2ebf3;">产品名称</td></tr>
+                                    <tr><td style="padding:6px 8px; border-bottom:1px solid #e2ebf3;">OMC名称</td></tr>
+                                    <tr><td style="padding:6px 8px; border-bottom:1px solid #e2ebf3;">相似度</td></tr>
+                                    <tr><td style="padding:6px 8px; border-bottom:1px solid #e2ebf3;">匹配来源键</td></tr>
+                                    <tr><td style="padding:6px 8px; border-bottom:1px solid #e2ebf3;">……</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
                         <p style="margin-top:8px;">📌 <strong>匹配策略：</strong>按优先级从小到大尝试，同一键值下所有列用 <code>|</code> 拼接。只要某个键的相似度 ≥ 阈值，立即采纳并停止后续键。</p>
                         <p>💡 <strong>阈值默认 20</strong>，可以在映射表第一行修改（如 80）。相似度字段默认使用“产品”和“OMC产品”。</p>
                     </div>
                 </details>
             </div>
 
-            <!-- 三个上传区域 -->
             <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:12px;">
                 <div style="flex:1; min-width:200px;">
                     <div id="matchUploadZoneA" class="upload-zone"><div class="upload-symbol">📋</div><div class="upload-title">表A</div><div class="upload-hint" id="matchHintA">点击或拖拽 .xlsx</div></div>
@@ -191,20 +209,16 @@
                     <input type="file" id="matchFileInputC" class="file-input" accept=".xlsx,.xls">
                 </div>
             </div>
-
             <div class="file-bar"><span id="matchStatusText" class="file-stats">请选择三个文件</span><button class="btn" id="matchClearBtn">清空</button></div>
-
             <div style="display:flex; gap:12px; margin:12px 0;">
                 <button class="btn btn-primary" id="matchStartBtn" disabled>开始匹配</button>
                 <span id="matchBackendMsg" style="font-size:0.8rem; margin-left:8px;"></span>
             </div>
-
             <div id="matchProgressContainer" style="display:none; margin:16px 0;">
                 <div style="font-weight:600; margin-bottom:6px;">匹配进度</div>
                 <div class="progress-bar"><div id="matchProgressBar" class="progress-fill"></div></div>
                 <div id="matchProgressText" style="font-size:0.85rem; color:#5e7891; margin-top:4px;">已处理 0 / 0</div>
             </div>
-
             <div id="matchResultArea" style="display:none; margin-top:16px;">
                 <button class="btn btn-primary" id="matchDownloadBtn" style="display:none;">📥 下载匹配结果</button>
                 <span id="matchResultMsg" style="margin-left:12px; color:#2b5f9e;"></span>
@@ -223,7 +237,14 @@
     const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (navigator.msMaxTouchPoints > 0);
     const API_BASE = 'http://localhost:8001';
 
-    // ========== 标签切换 ==========
+    // 自适应操作系统提示
+    const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
+    const startCmd = isMac ? '启动匹配工具.sh' : '启动匹配工具.bat';
+    document.getElementById('startCmd').textContent = startCmd;
+    if (isMac) {
+        document.getElementById('macTip').style.display = 'block';
+    }
+
     const tabs = document.querySelectorAll('.tab-btn');
     const panels = {
         merge: document.getElementById('mergePanel'),
@@ -240,7 +261,7 @@
     const loadingOverlay = document.getElementById('loadingOverlay');
     function showLoading(show) { loadingOverlay.style.display = show ? 'flex' : 'none'; }
 
-    // ========== Worker 解析（合并用） ==========
+    // Worker 解析（合并用）
     function createParseWorker() {
         const workerCode = `
             importScripts('https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js');
@@ -292,7 +313,7 @@
         return new Worker(URL.createObjectURL(new Blob([workerCode], { type: 'application/javascript' })));
     }
 
-    // ========== 合并模块 ==========
+    // 合并模块
     let filesData = [], mergedColumns = [], originalRows = [], mergedRows = [], mergedFormulas = [];
     let nextId = 0, customOrder = [], isClean = false, groupBySheet = false, sheetGroups = {}, currentSheetName = null;
     let addSourceColumn = false, sourceColName = '数据来源', sourceDisplayType = 'filename';
@@ -728,7 +749,7 @@
     applyCleanBtn.onclick = applyCleaning; resetCleanBtn.onclick = resetCleaning;
     downloadMergeBtn.onclick = downloadMerged;
 
-    // ========== 打包模块 ==========
+    // 打包模块
     let packFiles = [];
     const packZone = document.getElementById('packUploadZone'), packInput = document.getElementById('packFileInput'),
           packList = document.getElementById('packFileList'), packCount = document.getElementById('packFileCount'),
@@ -754,7 +775,7 @@
         a.click(); packStatusSpan.textContent='打包完成';
     };
 
-    // ========== 智能匹配模块 ==========
+    // 智能匹配模块
     let matchFiles = { a: null, b: null, mapping: null };
     let backendAvailable = false;
     const matchZoneA = document.getElementById('matchUploadZoneA'), matchFileInputA = document.getElementById('matchFileInputA'), matchHintA = document.getElementById('matchHintA'),
@@ -824,7 +845,7 @@
             matchBackendMsg.style.color = '#2b7a4b';
             matchStartBtn.disabled = !allReady;
         } else {
-            matchBackendMsg.textContent = '⚠️ 后端未连接（请启动 python server.py）';
+            matchBackendMsg.textContent = `⚠️ 后端未连接（请双击 ${startCmd} ${isMac ? '，首次使用前需在终端执行 chmod +x 启动匹配工具.sh' : ''}）`;
             matchBackendMsg.style.color = '#b45f06';
             matchStartBtn.disabled = true;
         }
